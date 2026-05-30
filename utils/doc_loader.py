@@ -1,13 +1,20 @@
-"""文档加载器：支持 PDF/TXT/MD/DOCX"""
+"""文档加载器：基于 MarkItDown 统一文档预处理引擎
+
+将 PDF/DOCX/TXT/MD/PPTX/XLSX/HTML/EPUB 等 15+ 格式统一转为 Markdown，
+替代了原来的 PyPDFLoader、python-docx 等 5 个零散解析库。
+"""
 from pathlib import Path
 from typing import List, Optional
+
 from langchain_core.documents import Document
+from markitdown import MarkItDown
+
 from config import SUPPORTED_EXTENSIONS
-from utils.text_utils import read_text_with_fallback, clean_text
+from utils.text_utils import clean_text
 
 
 def load_document(file_path: str) -> Optional[List[Document]]:
-    """加载单个文档，返回 Document 列表"""
+    """加载单个文档，返回 Document 列表（统一使用 MarkItDown 引擎）"""
     path = Path(file_path)
     if not path.exists():
         print(f"  文件不存在: {file_path}")
@@ -17,62 +24,22 @@ def load_document(file_path: str) -> Optional[List[Document]]:
         return None
 
     try:
-        ext = path.suffix.lower()
-        if ext == ".pdf":
-            return _load_pdf(path)
-        elif ext == ".txt":
-            return _load_txt(path)
-        elif ext == ".md":
-            return _load_md(path)
-        elif ext == ".docx":
-            return _load_docx(path)
+        md = MarkItDown()
+        result = md.convert(str(path))
+        text = result.text_content
+
+        if not text or len(text.strip()) < 10:
+            print(f"  警告: {path.name} 转换结果过短，可能是扫描版或加密文件")
+            return None
+
+        text = clean_text(text)
+        return [Document(
+            page_content=text,
+            metadata={"source": path.name, "file_path": str(path)},
+        )]
     except Exception as e:
         print(f"  加载失败 [{path.name}]: {e}")
         return None
-
-
-def _load_pdf(path: Path) -> List[Document]:
-    """加载 PDF 文件"""
-    from langchain_community.document_loaders import PyPDFLoader
-    loader = PyPDFLoader(str(path))
-    docs = loader.load()
-    text_len = sum(len(d.page_content) for d in docs)
-    if text_len < 10:
-        print(f"  警告: {path.name} 可能是扫描版 PDF（提取文本过短）")
-    return docs
-
-
-def _load_txt(path: Path) -> List[Document]:
-    """加载 TXT 文件（含编码回退）"""
-    text = read_text_with_fallback(str(path))
-    text = clean_text(text)
-    return [Document(
-        page_content=text,
-        metadata={"source": path.name, "file_path": str(path)}
-    )]
-
-
-def _load_md(path: Path) -> List[Document]:
-    """加载 Markdown 文件"""
-    text = read_text_with_fallback(str(path))
-    text = clean_text(text)
-    return [Document(
-        page_content=text,
-        metadata={"source": path.name, "file_path": str(path)}
-    )]
-
-
-def _load_docx(path: Path) -> List[Document]:
-    """加载 DOCX 文件"""
-    from docx import Document as DocxDocument
-    doc = DocxDocument(str(path))
-    paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
-    text = "\n".join(paragraphs)
-    text = clean_text(text)
-    return [Document(
-        page_content=text,
-        metadata={"source": path.name, "file_path": str(path)}
-    )]
 
 
 def load_documents_from_dir(directory: str) -> List[Document]:

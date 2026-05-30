@@ -20,7 +20,7 @@ class Embedder:
                 EMBEDDING_MODEL,
                 device=EMBEDDING_DEVICE,
             )
-            self._dimension = self._model.get_sentence_embedding_dimension()
+            self._dimension = self._model.get_embedding_dimension()
             print(f"  模型加载完成 (维度: {self._dimension})")
         return self._model
 

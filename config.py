@@ -36,8 +36,16 @@ TOP_K_RERANK = 5      # Reranker 精排取 Top-5
 SCORE_THRESHOLD = 0.01 # 最低分数阈值（RRF 分数范围 ~0.01-0.03）
 RRF_K = 60            # RRF 融合常数
 
-# ==================== 支持的文档格式 ====================
-SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx"}
+# ==================== 支持的文档格式（MarkItDown 驱动） ====================
+SUPPORTED_EXTENSIONS = {
+    ".pdf", ".txt", ".md",
+    ".docx", ".doc",
+    ".pptx", ".ppt",
+    ".xlsx", ".xls",
+    ".html", ".htm",
+    ".csv", ".json", ".xml",
+    ".epub",
+}
 
 # ==================== 中文编码回退链 ====================
 TEXT_ENCODINGS = ["utf-8", "gbk", "gb18030", "big5"]

@@ -10,7 +10,7 @@ for /f "tokens=5" %%a in ('netstat -ano ^| findstr :8501 ^| findstr LISTENING') 
 timeout /t 2 /nobreak >nul
 
 echo 正在启动 Streamlit...
-call conda activate myrag
+call conda activate myrag-py310
 streamlit run app.py --server.port 8501
 
 pause

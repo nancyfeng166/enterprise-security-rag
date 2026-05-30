@@ -1,6 +1,6 @@
 # 企业安全规范文档库 — 网络安全基线 RAG 检索问答系统
 
-[![Python 3.8](https://img.shields.io/badge/python-3.8-blue.svg)](https://www.python.org/downloads/release/python-380/)
+[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-3100/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.28.1-FF4B4B.svg)](https://streamlit.io/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -42,7 +42,7 @@
 | 融合排序 | **RRF** (K=60) | BM25 + FAISS 结果调和融合 |
 | 精排 | **BGE-Reranker** (可选) | CrossEncoder 重排序 |
 | 生成 | **DeepSeek API** | 大模型流式生成回答 |
-| 文档解析 | **PyPDFLoader / python-docx** | PDF / DOCX 解析 |
+| 文档解析 | **MarkItDown** (Microsoft) | 统一引擎支持 15+ 格式（PDF/DOCX/PPTX/XLSX/HTML/CSV/JSON/XML/EPUB/MD/TXT 等） |
 | 分块 | **LangChain RecursiveCharacterTextSplitter** | 递归字符分块 |
 | 评估 | **RAGAS** | 检索质量评估 (precision/recall) |
 
@@ -57,9 +57,9 @@
 git clone https://github.com/Nancyfeng166/enterprise-security-rag.git
 cd enterprise-security-rag
 
-# 创建 conda 环境（Python 3.8）
-conda create -n myrag python=3.8
-conda activate myrag
+# 创建 conda 环境（Python 3.10）
+conda create -n myrag-py310 python=3.10
+conda activate myrag-py310
 
 # 安装依赖
 pip install -r requirements.txt
@@ -120,7 +120,7 @@ enterprise-security-rag/
 │   ├── embedder.py             # BGE 嵌入封装
 │   ├── generator.py            # DeepSeek API 调用（流式/非流式）
 │   ├── chunker.py              # 结构分块器
-│   ├── doc_loader.py           # 文档加载器（PDF/TXT/MD/DOCX）
+│   ├── doc_loader.py           # 文档加载器（MarkItDown 统一引擎, 15+ 格式）
 │   ├── query_rewrite.py        # 多轮查询改写
 │   ├── reranker.py             # Reranker 精排封装
 │   └── text_utils.py           # 文本编码检测/清理
@@ -141,7 +141,7 @@ enterprise-security-rag/
 ## 数据流
 
 ```
-文档（PDF/TXT/MD/DOCX）
+文档（PDF/DOCX/PPTX/XLSX/HTML/MD/TXT 等 15+ 格式）
     │
     ▼
 ingest.py — 文档摄取
@@ -176,14 +176,36 @@ ingest.py — 文档摄取
 
 ```bash
 # 运行测试
-conda run -n myrag python -m pytest tests/ -v
+conda run -n myrag-py310 python -m pytest tests/ -v
 
 # 重建索引（新增文档后）
-conda run -n myrag python ingest.py
+conda run -n myrag-py310 python ingest.py
 
 # 一键重启（Windows）
 启动.bat
 ```
+
+---
+
+---
+
+## 版本历史
+
+### v1.1 (2026-05-30) — MarkItDown 统一文档预处理引擎
+
+- **统一文档引擎**：集成 Microsoft MarkItDown（108K⭐）替换 PyPDFLoader、python-docx 等 5 个零散解析库，单引擎支持 15+ 格式（PDF、DOCX/DOC、PPTX/PPT、XLSX/XLS、HTML、CSV、JSON、XML、EPUB、MD、TXT 等）
+- **代码精简**：文档加载器从 80 行缩减为 45 行，消除多库兼容性维护成本
+- **Python 3.10 升级**：环境从 Python 3.8 迁移至 3.10，提升依赖兼容性与安全性
+- **依赖简化**：`requirements.txt` 移除 pypdf、python-docx、langchain 全量包，替换为轻量 markitdown + langchain-core
+
+### v1.0 (2026-05) — 初始发布
+
+- RAG 流水线：BM25 + FAISS + RRF 融合 + DeepSeek 流式生成
+- 5 级文档分类体系（红线/强制/等保/基线/参考）
+- Streamlit 前端：智能问答、文档库浏览、设置面板
+- 7 步流程可视化、多轮对话、追问建议
+- 安全术语高亮、搜索关键词标记
+- 聊天历史持久化
 
 ---
 

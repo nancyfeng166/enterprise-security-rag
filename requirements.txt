@@ -1,36 +1,32 @@
 # 核心框架
-langchain==0.1.16
-langchain-community==0.0.34
-langchain-core==0.1.50
+langchain-core>=0.1
+langchain-text-splitters>=0.1
 
-# 文档加载
-pypdf==3.17.4
-python-docx==1.1.0
+# 文档预处理（MarkItDown 统一引擎，替换 PyPDFLoader/python-docx 等）
+markitdown
 
 # 嵌入模型
-sentence-transformers==2.2.2
+sentence-transformers>=3.0
 
 # 向量存储
-faiss-cpu==1.7.4
+faiss-cpu
 
 # 中文文本处理
-jieba==0.42.1
-chardet==5.2.0
+jieba
+chardet
 
 # BM25 关键词检索
-rank-bm25==0.2.2
+rank-bm25
 
 # UI
 streamlit==1.28.1
 
-# 评估
-ragas==0.1.7
-
 # DeepSeek API (OpenAI 兼容)
-openai==1.12.0
+openai>=1.12.0
+httpx
 
 # 工具
-numpy==1.24.3
-pandas==2.0.3
-tqdm==4.66.1
-python-dotenv==1.0.0
+numpy
+pandas
+tqdm
+python-dotenv
